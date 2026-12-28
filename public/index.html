@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#111318">
+<title>NotSoStockFish</title>
+<style>
+:root{color-scheme:dark;--bg:#111318;--panel:#1b1f27;--muted:#9ba3b4;--text:#f3f4f6;--accent:#a3e635;--light:#e8e4d8;--dark:#77936a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#222936 0,#111318 58%);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:auto;padding:18px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;align-items:center;gap:11px}.logo{width:42px;height:42px;border-radius:13px;background:var(--accent);color:#17200c;display:grid;place-items:center;font-size:25px;font-weight:900}.brand h1{font-size:20px;margin:0;letter-spacing:-.5px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.tag{border:1px solid #3c4654;border-radius:99px;padding:6px 10px;color:#c8d0dc;font-size:11px;letter-spacing:.08em}
+.layout{display:grid;grid-template-columns:minmax(0,650px) minmax(250px,1fr);gap:18px;align-items:start}.panel{background:rgba(27,31,39,.96);border:1px solid #303744;border-radius:18px;padding:14px;box-shadow:0 18px 50px #0003}
+.boardtop,.boardbottom{display:flex;justify-content:space-between;align-items:center;color:#dce2eb;font-size:13px;padding:2px 2px 10px}.player{display:flex;align-items:center;gap:8px}.dot{width:9px;height:9px;border-radius:50%;background:#f4f0e6}.dot.black{background:#333;border:1px solid #777}.clock{font-variant-numeric:tabular-nums;color:var(--muted)}
+.board{display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;overflow:hidden;border-radius:7px;box-shadow:0 8px 30px #0005;touch-action:manipulation;user-select:none}.square{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;padding:0;cursor:pointer;font-family:"Arial Unicode MS","DejaVu Sans",serif;font-size:clamp(27px,7.2vw,64px);line-height:1}.square.light{background:#e8e4d8}.square.dark{background:#77936a}.square.selected{background:#c5c94d}.square.last{box-shadow:inset 0 0 0 999px #e9e65b55}.square.legal:after{content:"";position:absolute;width:23%;height:23%;border-radius:50%;background:#17200c55}.square.capture:after{content:"";position:absolute;inset:4px;border:4px solid #17200c66;border-radius:50%}
+.piece{position:relative;z-index:1}.piece.white{color:#fffdf4;text-shadow:0 1px 2px #222,1px 0 1px #222,-1px 0 1px #222,0 -1px 1px #222}.piece.black{color:#20242b;text-shadow:0 1px 1px #f8f8f8aa}.coord{position:absolute;font:10px system-ui;opacity:.8;left:4px;top:2px;color:#263326}.square.dark .coord{color:#f4f0e6}.filecoord{position:absolute;right:4px;bottom:1px;font:10px system-ui;opacity:.8;color:#263326}.square.dark .filecoord{color:#f4f0e6}
+.king-badge{position:absolute;z-index:3;top:3px;right:3px;width:clamp(17px,3vw,25px);height:clamp(17px,3vw,25px);border-radius:50%;display:grid;place-items:center;border:1.5px solid #fff;box-shadow:0 1px 4px #0009;pointer-events:none;font-size:clamp(10px,2vw,15px);line-height:1}.king-badge.red{background:#dc2626;color:#fff}.king-badge.green{background:#16a34a;color:#fef08a}.falling-king{display:block;transform:rotate(35deg);font-size:1.05em}.king-badge svg{width:70%;height:70%;display:block}
+.status{margin-top:12px;padding:11px 12px;border-radius:10px;background:#12161d;color:#dce3ed;font-size:13px;display:flex;align-items:center;gap:9px;min-height:44px}.status .pulse{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}.status .pulse.loading{background:#facc15;animation:pulse 1s infinite}@keyframes pulse{50%{opacity:.25}}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn,select,input[type=range]{border:1px solid #3a4351;background:#252b35;color:#f4f6f8;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600}.btn{cursor:pointer}.btn.primary{background:var(--accent);color:#18210d;border-color:var(--accent)}.btn.danger{background:#4b2025;border-color:#8d3039;color:#fecaca}.btn:disabled,select:disabled,input:disabled{opacity:.45;cursor:not-allowed}
+.side h2{font-size:14px;margin:1px 0 11px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}.field label{font-size:12px;color:var(--muted)}select{width:100%;padding:10px}.range-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.elo-value{font-size:14px;font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}.range-help{font-size:10px;color:#8993a4;line-height:1.45}.toggle{display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1;margin:8px 0}.toggle input{accent-color:#a3e635;width:16px;height:16px}.moves{background:#12161d;border:1px solid #303744;border-radius:10px;min-height:125px;max-height:235px;overflow:auto;padding:9px;font-variant-numeric:tabular-nums}.move-row{display:grid;grid-template-columns:30px 1fr 1fr;gap:7px;padding:5px 6px;border-radius:5px;font-size:13px}.move-row:nth-child(even){background:#ffffff08}.move-num{color:#7f8999}.note{font-size:10px;line-height:1.5;color:#8993a4;margin-top:13px}.engine-state{font-size:11px;color:#a3e635;line-height:1.4;margin:0 0 12px}.engine-state.bad{color:#fca5a5}
+.review{margin-top:14px;padding:13px;background:#12161d;border:1px solid #394453;border-radius:12px}.review[hidden]{display:none}.review h2{margin:0 0 7px}.review-summary{font-size:12px;color:#cbd5e1;line-height:1.45;margin-bottom:12px}.evalbox{margin:10px 0 13px}.evalhead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:7px}.evalbar{height:10px;background:#343a45;border-radius:99px;overflow:hidden}.evalfill{height:100%;width:50%;background:#f2f0e8;transition:width .25s}.review-list{display:flex;flex-direction:column;gap:5px;max-height:360px;overflow:auto}.review-row{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px 8px;border-radius:7px;background:#ffffff08;font-size:12px}.review-row:nth-child(even){background:#ffffff0d}.review-num{color:#818b9b}.review-san{font-weight:700}.review-side{color:#9ba3b4;font-size:10px}.review-badge{padding:3px 7px;border-radius:99px;font-size:10px;font-weight:800;white-space:nowrap;background:#374151;color:#e5e7eb}.c-brilliant{background:#14532d;color:#bbf7d0}.c-great{background:#166534;color:#dcfce7}.c-best{background:#1d4ed8;color:#dbeafe}.c-book{background:#334155;color:#cbd5e1}.c-tricky{background:#6b21a8;color:#f3e8ff}.c-inaccuracy{background:#854d0e;color:#fef3c7}.c-mistake{background:#9a3412;color:#ffedd5}.c-blunder,.c-miss{background:#991b1b;color:#fee2e2}.c-tablebase{background:#164e63;color:#cffafe}.review-foot{font-size:10px;line-height:1.45;color:#8993a4;margin-top:10px}
+.promo{display:none;position:fixed;inset:0;background:#000a;z-index:5;place-items:center}.promo.show{display:grid}.promobox{background:#202630;padding:18px;border:1px solid #465160;border-radius:14px;text-align:center}.promopieces{display:flex;gap:8px;margin-top:12px}.promopieces button{font-size:35px;width:55px;height:55px;background:#303947;border:0;border-radius:9px;color:white}
+@media(max-width:760px){.wrap{padding:13px 9px 28px}.layout{grid-template-columns:1fr;gap:11px}.panel{padding:11px}.side{display:grid;grid-template-columns:1fr 1fr;gap:11px}.side h2,.moves,.note,.review,.engine-state{grid-column:1/-1}.field{margin:0}.board{max-width:620px;margin:auto}.square{font-size:clamp(30px,10vw,62px)}.tag{display:none}.review-row{grid-template-columns:26px 38px minmax(0,1fr) auto;gap:5px;padding:6px}.review-badge{font-size:9px;padding:3px 5px}}
+
+/* NotSoStockFish visual refresh */
+:root{color-scheme:dark;--bg:#262421;--panel:#312e2b;--muted:#bababa;--text:#f4f4f4;--accent:#81b64c;--light:#eeeed2;--dark:#769656}
+body{background:radial-gradient(ellipse at 50% -15%,#45413a 0,#262421 62%);color:var(--text)}
+.wrap{max-width:1180px;padding:20px 16px 44px}
+.top{margin-bottom:18px}
+.logo{background:#81b64c;color:#172313;border-radius:12px;box-shadow:0 5px 16px #0004}
+.brand h1{font-size:clamp(21px,3vw,27px);font-weight:850;letter-spacing:-.8px}
+.sub{font-size:12px;color:#bdb9b3}
+.tag{border:1px solid #514d47;background:#312e2b;color:#d5d2cc;font-weight:750}
+.layout{grid-template-columns:minmax(0,720px) minmax(260px,1fr);gap:18px}
+.panel{background:#312e2b;border:1px solid #45413b;border-radius:14px;padding:15px;box-shadow:0 14px 38px #0004}
+.boardtop,.boardbottom{padding:4px 3px 10px;color:#f0eee9}
+.boardbottom{padding:10px 3px 3px}
+.player-card{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:37px;height:37px;border-radius:8px;display:grid;place-items:center;font-size:25px;line-height:1;flex:none;box-shadow:inset 0 1px 0 #ffffff30,0 2px 5px #0003}
+.bot-avatar{background:#4c4943;color:#f5f5f0;border:1px solid #686259}
+.you-avatar{background:#d8d5ca;color:#252b31;border:1px solid #f0eee5}
+.player-lines{display:flex;flex-direction:column;gap:2px;min-width:0}
+.player-lines strong{font-size:14px;line-height:1.15}
+.player-lines small{font-size:10px;color:#c0bbb3;line-height:1.2}
+.clock{color:#d0ccc5;font-size:11px}
+.board{border-radius:5px;border:5px solid #514d47;box-shadow:0 10px 27px #0006;max-width:720px}
+.square{font-size:clamp(27px,7.2vw,64px);overflow:hidden}
+.square.light{background:#eeeed2}
+.square.dark{background:#769656}
+.square.selected{background:#baca44}
+.square.last{box-shadow:inset 0 0 0 999px #f6f66966}
+.square.legal:after{width:25%;height:25%;background:#24371b66}
+.square.capture:after{border-color:#25391f88}
+.piece{display:grid;place-items:center;width:86%;height:86%;z-index:1;pointer-events:none}
+.piece-svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 1px #0005)}
+.piece.white{color:#fff}
+.piece.black{color:#20252d}
+.status{background:#262421;border:1px solid #48443e;border-radius:9px;color:#f0eee9}
+.status .pulse{background:#81b64c}
+.status .pulse.loading{background:#e4c65a}
+.btn,select,input[type=range]{background:#413d37;border:1px solid #5a554d;color:#f5f3ef;border-radius:8px}
+.btn{padding:10px 14px}
+.btn.primary{background:#81b64c;border-color:#81b64c;color:#192512}
+.btn.danger{background:#542d2a;border-color:#8b4b44;color:#ffdcd6}
+.btn.retry-btn{width:100%;margin:-3px 0 12px;background:#474238;color:#f5f0dc}
+.btn:disabled,select:disabled,input:disabled{opacity:.45}
+.side h2{font-size:14px;font-weight:800;color:#f4f0e8}
+.field label{color:#c4bfb6}
+.elo-value{color:#9bd76d}
+.range-help{color:#aaa49a}
+.toggle{color:#ddd8d0}
+.toggle input{accent-color:#81b64c}
+.moves{background:#262421;border:1px solid #4a453e}
+.move-row:nth-child(even){background:#ffffff09}
+.engine-state{color:#a6d979}
+.engine-state.bad{color:#ffaaa0}
+.review{background:#262421;border-color:#4a453e}
+@media(max-width:760px){
+ .wrap{padding:12px 8px 28px}
+ .layout{grid-template-columns:1fr;gap:11px}
+ .panel{padding:10px}
+ .side{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+ .side h2,.moves,.note,.review,.engine-state,.retry-btn{grid-column:1/-1}
+ .board{border-width:4px}
+ .avatar{width:34px;height:34px}
+ .square{font-size:clamp(29px,10vw,65px)}
+}
+
+
+.piece-svg{width:100%;height:100%}
+.promopieces button{display:grid;place-items:center;padding:5px;border:1px solid #5a554d}
+.promopieces .piece-svg{width:100%;height:100%}
+.avatar-white{background:linear-gradient(145deg,#f4f2e9,#c9c6bb);color:#26303a}
+.avatar-black{background:linear-gradient(145deg,#535b66,#20252d);color:#f8f8f3}
+.retry-btn[hidden]{display:none}
+
+.engine-state{overflow-wrap:anywhere}.retry-btn{margin-top:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand"><div class="logo">♞</div><div><h1>NotSoStockFish</h1><div class="sub">Play, learn, and test your chess against Stockfish</div></div></div><div class="tag">STOCKFISH 19 · WEBASSEMBLY</div></header>
+<div class="layout">
+<main class="panel">
+ <div class="boardtop"><div class="player-card"><div class="avatar bot-avatar" id="topavatar">♟</div><div class="player-lines"><strong id="topname">Stockfish 19</strong><small id="toplabel">1500 Elo · Opponent</small></div></div><span class="clock" id="topmaterial"></span></div>
+ <div class="board" id="board" aria-label="Chessboard"></div>
+ <div class="boardbottom"><div class="player-card"><div class="avatar you-avatar" id="bottomavatar">♟</div><div class="player-lines"><strong id="bottomname">You</strong><small id="bottomlabel">White pieces</small></div></div><span class="clock" id="bottommaterial"></span></div>
+ <div class="status"><span class="pulse loading" id="pulse"></span><span id="status">Preparing chess engine…</span></div>
+ <div class="controls"><button class="btn primary" id="new">New game</button><button class="btn" id="undo">Undo</button><button class="btn" id="flip">Flip board</button><button class="btn danger" id="resign">Resign</button></div>
+ <section class="review" id="review" hidden>
+  <h2>Game review</h2><div class="review-summary" id="review-summary">Preparing analysis…</div>
+  <div class="evalbox"><div class="evalhead"><span>Final position evaluation</span><strong id="evaltext">0.0</strong></div><div class="evalbar"><div class="evalfill" id="evalfill"></div></div></div>
+  <div class="review-list" id="review-list"></div>
+  <div class="review-foot">Moves are reviewed with Stockfish 19 at a fixed analysis depth. Book labels use master-game opening data. Labels are engine estimates, not official Chess.com classifications.</div>
+ </section>
+</main>
+<aside class="panel side">
+ <h2>Bot settings</h2>
+ <div class="engine-state" id="engine-state">Preparing Stockfish 19…</div><button class="btn retry-btn" id="retry-engine" type="button" hidden>Retry engine connection</button>
+ <div class="field"><label for="color">Play as</label><select id="color"><option value="w">White</option><option value="random">Random</option><option value="b">Black</option></select></div>
+ <div class="field"><div class="range-row"><label for="elo">Bot strength</label><output class="elo-value" id="elo-value">1500 Elo</output></div><input id="elo" type="range" min="200" max="2500" step="50" value="1500"><div class="range-row range-help"><span>200 · Beginner</span><span>2500 · Strong</span></div><div class="range-help" id="elo-help">1320–2500 uses Stockfish's calibrated UCI Elo limiter. Below 1320 uses its weakest level plus increasing move variation.</div></div>
+ <label class="toggle"><input type="checkbox" id="book-toggle" checked> Use master opening book</label>
+ <label class="toggle"><input type="checkbox" id="tb-toggle" checked> Use Syzygy endgame tablebases</label>
+ <h2>Move history</h2><div class="moves" id="moves"><span style="color:#8993a4;font-size:12px">Moves will appear here.</span></div>
+ <div class="note">Stockfish 19 runs locally in your browser using a same-origin Web Worker. Internet is needed for the first engine download and for opening/endgame lookups; the browser caches the engine files. Syzygy is used for eligible endgames with 7 pieces or fewer (from 1400 Elo). No thinking-time limit is used; stronger settings search deeper. Engine: Stockfish 19 Lite, GPL-3.0 · <a href="https://github.com/nmrugg/stockfish.js" target="_blank" rel="noopener" style="color:#cbd5e1">engine source and licence</a>. Standard Stockfish playing style; the rating setting changes strength, not personality.</div>
+</aside>
+</div>
+</div>
+<div class="promo" id="promo"><div class="promobox">Promote your pawn<div class="promopieces" id="promopieces"></div></div></div>
+<script src="vendor/chess.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+if (typeof Chess === 'undefined') {
+ $('board').innerHTML='<div style="grid-column:1/-1;display:grid;place-items:center;text-align:center;padding:28px;color:#f3f4f6;background:#252b35">Chess rules library did not load.<br><br>Check your internet connection, then refresh.</div>';
+ $('status').textContent='Could not load chess.js. Check your internet connection and refresh.';return;
+}
+// Stockfish is served from this site's own origin. Its matching WASM file
+// sits beside the worker script under /engine/.
+const ENGINE_WORKER_PATH='engine/stockfish-19-lite-single.js';
+const ENGINE_WASM_PATH='engine/stockfish-19-lite-single.wasm';
+
+const pieceShapes={
+ p:'<circle cx="50" cy="22" r="10"/><path d="M42 34c-2 9-10 14-12 25l-5 17h50l-5-17c-2-11-10-16-12-25z"/><path d="M20 78h60l5 9H15z"/>',
+ r:'<path d="M23 15h13v14h8V15h12v14h8V15h13v27H66l7 34H27l7-34H23z"/><path d="M19 78h62l5 9H14z"/>',
+ n:'<path d="M19 78h64l5 9H14z"/><path d="M28 76c2-8 8-12 12-17-5-5-8-10-6-16 2-8 10-12 15-18l-3-8 13 2 8 9 10 3-5 9 8 9-8 8 3 12 9 15z"/><path d="M44 30c8-5 15-4 22 1l-6 11-12 2-8-7z"/><path d="M58 20l5-10 5 13z"/>',
+ b:'<path d="M50 10c-7 0-11 5-11 11 0 4 2 7 5 9-8 7-14 15-14 25 0 8 4 14 11 20h18c7-6 11-12 11-20 0-10-6-18-14-25 3-2 5-5 5-9 0-6-4-11-11-11z"/><path d="M22 77h56l5 10H17z"/>',
+ q:'<circle cx="19" cy="20" r="6"/><circle cx="50" cy="11" r="6"/><circle cx="81" cy="20" r="6"/><circle cx="31" cy="27" r="5"/><circle cx="69" cy="27" r="5"/><path d="M19 28l15 18 16-29 16 29 15-18-8 47H27z"/><path d="M22 77h56l5 10H17z"/>',
+ k:'<path d="M45 5h10v13h13v9H55v12H45V27H32v-9h13z"/><path d="M39 40c-2 8-9 15-10 25l-4 10h50l-4-10c-1-10-8-17-10-25z"/><path d="M22 77h56l5 10H17z"/>'
+};
+function makePiece(color,type){
+ const white=color==='w',fill=white?'#f8f7f1':'#202631',edge=white?'#303844':'#eef0f2',detail=white?'#c4c9cc':'#56606d';
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('viewBox','0 0 100 100');svg.setAttribute('class','piece-svg');svg.setAttribute('aria-hidden','true');
+ const ns='http://www.w3.org/2000/svg';
+ const outer=document.createElementNS(ns,'g');outer.setAttribute('fill',fill);outer.setAttribute('stroke',edge);outer.setAttribute('stroke-width','3.8');outer.setAttribute('stroke-linejoin','round');outer.setAttribute('stroke-linecap','round');
+ outer.innerHTML=pieceShapes[type];svg.appendChild(outer);
+ const detailPath=document.createElementNS(ns,'path');
+ const details={p:'M37 55h26',r:'M31 44h38M35 61h30',n:'M43 43c7 2 13 1 18-2',b:'M50 32l-5 12 10 10',q:'M31 52h38',k:'M37 55h26'}[type];
+ detailPath.setAttribute('d',details);detailPath.setAttribute('fill','none');detailPath.setAttribute('stroke',detail);detailPath.setAttribute('stroke-width','3');detailPath.setAttribute('stroke-linecap','round');svg.appendChild(detailPath);
+ if(type==='n'){
+  const eye=document.createElementNS(ns,'circle');eye.setAttribute('cx','67');eye.setAttribute('cy','34');eye.setAttribute('r','2.5');eye.setAttribute('fill',edge);eye.setAttribute('stroke','none');svg.appendChild(eye);
+ }
+ return svg;
+}
+
+const values={p:100,n:320,b:335,r:500,q:900,k:0};
+let game=new Chess(),human='w',flipped=false,selected=null,legalTargets=[],lastMove=null,busy=false,reviewBusy=false;
+let resignedBy=null,reviewStarted=false,matchId=0,engineWorker=null,engineReady=false,engineInitPromise=null,engineFailure='',lastConfigKey='',pendingLines=[],activeSearchInfo=null,activeSearchProgress=null;
+let moveLog=[],bookCache=new Map(),tablebaseCache=new Map();
+let engineLineSeq=0,engineLineHistory=[];
+
+function setStatus(text,loading=false,bad=false){
+ $('status').textContent=text;
+ $('pulse').className='pulse'+(loading?' loading':'');
+ $('engine-state').textContent=engineFailure?engineFailure:(engineReady?'Stockfish 19 ready · single-threaded WASM':text);
+ $('engine-state').className='engine-state'+(bad||!!engineFailure?' bad':'');
+ $('retry-engine').hidden=!engineFailure;
+ $('retry-engine').disabled=loading;
+}
+function rejectPending(err){
+ const q=pendingLines.splice(0);q.forEach(p=>{clearTimeout(p.timer);p.reject(err);});
+}
+function onEngineLine(raw){
+ const lines=String(raw??'').split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+ for(const line of lines){
+  engineLineSeq++;
+  engineLineHistory.push({seq:engineLineSeq,line});
+  if(engineLineHistory.length>100)engineLineHistory.shift();
+  if(line.startsWith('info ')){
+   const d=line.match(/\bdepth (\d+)/),cp=line.match(/\bscore cp (-?\d+)/),mate=line.match(/\bscore mate (-?\d+)/),nodes=line.match(/\bnodes (\d+)/),nps=line.match(/\bnps (\d+)/);
+   if(activeSearchInfo&&(cp||mate)){
+    activeSearchInfo.depth=d?Number(d[1]):activeSearchInfo.depth;
+    activeSearchInfo.cp=cp?Number(cp[1]):null;
+    activeSearchInfo.mate=mate?Number(mate[1]):null;
+    activeSearchInfo.nodes=nodes?Number(nodes[1]):activeSearchInfo.nodes;
+    activeSearchInfo.nps=nps?Number(nps[1]):activeSearchInfo.nps;
+   }
+   if(activeSearchProgress&&d)activeSearchProgress(Number(d[1]),nodes?Number(nodes[1]):0,nps?Number(nps[1]):0);
+  }
+  for(let i=pendingLines.length-1;i>=0;i--){
+   const p=pendingLines[i];let ok=false;
+   if(engineLineSeq>p.afterSeq){try{ok=p.test(line);}catch(_){}}
+   if(ok){pendingLines.splice(i,1);clearTimeout(p.timer);p.resolve(line);}
+  }
+ }
+}
+function waitLine(test,timeout=30000,label='engine response',afterSeq=engineLineSeq){
+ const cached=engineLineHistory.find(x=>x.seq>afterSeq&&test(x.line));
+ if(cached)return Promise.resolve(cached.line);
+ return new Promise((resolve,reject)=>{
+  const p={test,resolve,reject,afterSeq,timer:null};
+  p.timer=setTimeout(()=>{
+   const i=pendingLines.indexOf(p);if(i>=0)pendingLines.splice(i,1);
+   const recent=engineLineHistory.slice(-6).map(x=>x.line).join(' | ');
+   reject(new Error('Timed out waiting for '+label+'. '+(recent?'Last engine messages: '+recent:'The worker has not sent any UCI messages.')));
+  },timeout);
+  pendingLines.push(p);
+ });
+}
+function sendAndWait(command,test,timeout,label){
+ const marker=engineLineSeq;
+ const response=waitLine(test,timeout,label,marker);
+ engineWorker.postMessage(command);
+ return response;
+}
+async function checkEngineAsset(url,label){
+ const response=await fetch(url,{method:'HEAD',cache:'no-store'});
+ if(!response.ok)throw new Error(label+' missing on server (HTTP '+response.status+').');
+ return response;
+}
+async function initEngine(){
+ if(engineReady)return true;
+ if(engineInitPromise)return engineInitPromise;
+ engineInitPromise=(async()=>{
+  try{
+   if(location.protocol==='file:'){
+    throw new Error('Open NotSoStockFish through its GitHub Pages website, not directly as a downloaded HTML file.');
+   }
+   setStatus('Checking Stockfish 19 files on this website…',true);
+   await checkEngineAsset(ENGINE_WORKER_PATH,'Stockfish worker');
+   const wasmResponse=await checkEngineAsset(ENGINE_WASM_PATH,'Stockfish WebAssembly');
+   const wasmType=(wasmResponse.headers.get('content-type')||'').toLowerCase();
+   if(wasmType&&!wasmType.includes('application/wasm')&&!wasmType.includes('application/octet-stream')){
+    throw new Error('The Stockfish WASM file is served with the wrong content type: '+wasmType);
+   }
+   setStatus('Starting Stockfish 19 WebAssembly…',true);
+   engineWorker=new Worker(ENGINE_WORKER_PATH,{name:'NotSoStockFish Stockfish 19'});
+   engineWorker.addEventListener('message',event=>onEngineLine(event.data));
+   engineWorker.addEventListener('error',event=>{
+    const detail=[event.message||'unknown worker error',event.filename||'',event.lineno?'line '+event.lineno:''].filter(Boolean).join(' · ');
+    engineFailure='Stockfish worker failed: '+detail;
+    rejectPending(new Error(engineFailure));
+    setStatus(engineFailure,false,true);
+   });
+   engineWorker.addEventListener('messageerror',()=>{
+    engineFailure='Stockfish worker returned a message the page could not read.';
+    rejectPending(new Error(engineFailure));
+    setStatus(engineFailure,false,true);
+   });
+   await sendAndWait('uci',line=>line==='uciok',90000,'Stockfish UCI handshake');
+   setStatus('Stockfish connected. Applying engine settings…',true);
+   engineWorker.postMessage('setoption name Threads value 1');
+   engineWorker.postMessage('setoption name Hash value 32');
+   engineWorker.postMessage('setoption name MultiPV value 1');
+   await sendAndWait('isready',line=>line==='readyok',90000,'Stockfish initialization');
+   engineReady=true;
+   engineFailure='';
+   setStatus('Stockfish 19 ready · engine files cached by your browser.');
+   $('retry-engine').hidden=true;
+   return true;
+  }catch(error){
+   engineFailure='Engine issue: '+(error.message||String(error));
+   setStatus(engineFailure,false,true);
+   throw error;
+  }
+ })();
+ return engineInitPromise;
+}
+function uciScore(info){if(!info)return 0;if(info.mate!==null){const m=info.mate;return m>0?30000-Math.min(99,m)*100:-30000+Math.min(99,Math.abs(m))*100;}return info.cp??0;}
+async function configureEngine(elo,review=false){
+ const k=review?'review':(elo>=1320?'elo:'+elo:'skill:'+elo);
+ if(lastConfigKey===k)return;
+ if(review){engineWorker.postMessage('setoption name UCI_LimitStrength value false');engineWorker.postMessage('setoption name Skill Level value 20');}
+ else if(elo>=1320){engineWorker.postMessage('setoption name UCI_LimitStrength value true');engineWorker.postMessage('setoption name UCI_Elo value '+Math.max(1320,Math.min(2500,Math.round(elo))));}
+ else{engineWorker.postMessage('setoption name UCI_LimitStrength value false');engineWorker.postMessage('setoption name Skill Level value 0');}
+ engineWorker.postMessage('setoption name MultiPV value 1');await sendAndWait('isready',x=>x==='readyok',45000,'engine settings acknowledgement');lastConfigKey=k;
+}
+function depthForElo(elo){if(elo<800)return 10;if(elo<1200)return 11;if(elo<1600)return 13;if(elo<1900)return 15;if(elo<2200)return 16;return 17;}
+async function searchFen(fen,elo,{review=false,depth=null,progress=null}={}){
+ await initEngine();await configureEngine(elo,review);activeSearchInfo={depth:0,cp:null,mate:null,nodes:0,nps:0};activeSearchProgress=progress;
+ engineWorker.postMessage('position fen '+fen);
+ let bestLine;
+ try{bestLine=await sendAndWait('go depth '+(depth||depthForElo(elo)),x=>x.startsWith('bestmove '),240000,'Stockfish search result');}finally{activeSearchProgress=null;}
+ const uci=bestLine.split(/\s+/)[1]||'0000',info={...activeSearchInfo};activeSearchInfo=null;
+ return {uci,cp:uciScore(info),rawCp:info.cp,mate:info.mate,depth:info.depth,nodes:info.nodes,nps:info.nps};
+}
+function uciToMove(uci){if(!uci||uci==='0000'||uci==='(none)')return null;return {from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci.length>4?uci[4]:undefined};}
+function pieceCount(){let n=0;for(const row of game.board())for(const p of row)if(p)n++;return n;}
+function legalUci(uci){return game.moves({verbose:true}).some(m=>m.from+m.to+(m.promotion||'')===uci);}
+async function fetchOpeningMoves(fen){
+ if(bookCache.has(fen))return bookCache.get(fen);
+ const promise=(async()=>{try{const url='https://explorer.lichess.ovh/masters?fen='+encodeURIComponent(fen)+'&moves=5&topGames=0&recentGames=0';const controller=new AbortController();const t=setTimeout(()=>controller.abort(),4500);try{const r=await fetch(url,{signal:controller.signal,mode:'cors'});if(!r.ok)throw new Error('Opening explorer unavailable');const data=await r.json();return Array.isArray(data.moves)?data.moves:[];}finally{clearTimeout(t);}}catch(_){return null;}})();bookCache.set(fen,promise);return promise;
+}
+function chooseBookMove(moves,elo){
+ if(!moves||!moves.length)return null;
+ const valid=moves.filter(m=>legalUci(m.uci));if(!valid.length)return null;
+ const count=Math.max(1,elo<900?Math.min(4,valid.length):elo<1500?Math.min(3,valid.length):elo<2000?Math.min(2,valid.length):1);
+ const pool=valid.slice(0,count);if(pool.length===1)return pool[0].uci;
+ const weighted=pool.map(m=>({uci:m.uci,w:Math.max(1,(m.white||0)+(m.draws||0)+(m.black||0))}));const total=weighted.reduce((s,x)=>s+x.w,0);let pick=Math.random()*total;for(const x of weighted){pick-=x.w;if(pick<=0)return x.uci;}return weighted[0].uci;
+}
+async function fetchTablebaseMove(fen){
+ if(tablebaseCache.has(fen))return tablebaseCache.get(fen);
+ const promise=(async()=>{try{const url='https://tablebase.lichess.ovh/standard?fen='+encodeURIComponent(fen);const controller=new AbortController();const t=setTimeout(()=>controller.abort(),5000);try{const r=await fetch(url,{signal:controller.signal,mode:'cors'});if(!r.ok)return null;const data=await r.json();const first=data.moves&&data.moves.find(m=>m.uci&&legalUci(m.uci));return first?{uci:first.uci,category:first.category,dtz:first.dtz}:null;}finally{clearTimeout(t);}}catch(_){return null;}})();tablebaseCache.set(fen,promise);return promise;
+}
+async function chooseBotMove(elo){
+ const fen=game.fen(),pieces=pieceCount();
+ if($('tb-toggle').checked&&elo>=1400&&pieces<=7){const tb=await fetchTablebaseMove(fen);if(tb&&legalUci(tb.uci))return {uci:tb.uci,source:'Syzygy tablebase'};}
+ if($('book-toggle').checked&&game.history().length<24){const book=await fetchOpeningMoves(fen);const uci=chooseBookMove(book,elo);if(uci)return {uci,source:'Master opening book'};}
+ const depth=depthForElo(elo);const result=await searchFen(fen,elo,{depth,progress:(d,n,nps)=>{if(busy)setStatus('Stockfish thinking · depth '+d+' · '+n.toLocaleString()+' nodes'+(nps?' · '+nps.toLocaleString()+' n/s':''),true);}});
+ if(!result.uci||result.uci==='0000')return null;
+ // Below Stockfish's calibrated Elo range, layer a controlled chance of a random legal move on its weakest Skill Level.
+ if(elo<1320){const mistakeChance=Math.pow((1320-elo)/1120,1.5)*0.72;if(Math.random()<mistakeChance){const legal=game.moves({verbose:true});if(legal.length){const m=legal[Math.floor(Math.random()*legal.length)];return {uci:m.from+m.to+(m.promotion||''),source:'Beginner-level variation'};}}}
+ return {uci:result.uci,source:'Stockfish 19'};
+}
+function kingSquare(color){const b=game.board();for(let r=0;r<8;r++)for(let f=0;f<8;f++){const p=b[r][f];if(p&&p.type==='k'&&p.color===color)return String.fromCharCode(97+f)+(8-r);}return null;}
+function resultColors(){let loser=null,winner=null;if(resignedBy){loser=resignedBy;winner=loser==='w'?'b':'w';}else if(game.in_checkmate()){loser=game.turn();winner=loser==='w'?'b':'w';}return {loser,winner};}
+function isFinished(){return !!resignedBy||game.game_over();}
+function addBadge(el,color,type){const badge=document.createElement('span');badge.className='king-badge '+color;if(type==='crown')badge.innerHTML='<svg viewBox="0 0 24 24" aria-label="Crown"><path d="M3 18h18l-1.5 4h-15zM3 7l5 5 4-9 4 9 5-5-2 10H5z" fill="#fde68a" stroke="#713f12" stroke-width="1.1" stroke-linejoin="round"/><circle cx="3" cy="6" r="1.8" fill="#fef3c7"/><circle cx="12" cy="2.5" r="1.8" fill="#fef3c7"/><circle cx="21" cy="6" r="1.8" fill="#fef3c7"/></svg>';else if(type==='flag')badge.innerHTML='<svg viewBox="0 0 24 24" aria-label="Flag"><path d="M5 21V3m1 1h13l-3.5 4L19 12H6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';else badge.innerHTML='<span class="falling-king">♚</span>';el.appendChild(badge);}
+function render(){
+ const board=$('board');board.innerHTML='';const rows=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7],arr=game.board(),markers=resultColors();
+ const redSq=markers.loser?kingSquare(markers.loser):null,greenSq=markers.winner?kingSquare(markers.winner):null;
+ for(const r of rows)for(const f of files){const sq=String.fromCharCode(97+f)+(8-r),p=arr[r][f],el=document.createElement('button');el.className='square '+((r+f)%2?'dark':'light');el.dataset.square=sq;if(selected===sq)el.classList.add('selected');if(lastMove&&(lastMove.from===sq||lastMove.to===sq))el.classList.add('last');if(legalTargets.includes(sq))el.classList.add(p?'capture':'legal');if(p){const span=document.createElement('span');span.className='piece '+(p.color==='w'?'white':'black');span.appendChild(makePiece(p.color,p.type));el.appendChild(span);}if(f===files[0]){const c=document.createElement('span');c.className='coord';c.textContent=8-r;el.appendChild(c);}if(r===rows[7]){const c=document.createElement('span');c.className='filecoord';c.textContent=String.fromCharCode(97+f);el.appendChild(c);}if(sq===redSq)addBadge(el,'red',resignedBy?'flag':'fall');if(sq===greenSq)addBadge(el,'green','crown');el.addEventListener('click',()=>onSquare(sq));board.appendChild(el);}
+ updateInfo();if(isFinished()&&!reviewStarted)startReview();
+}
+function updateInfo(){
+ const turn=game.turn(),over=isFinished();const botColor=human==='w'?'b':'w';$('topname').textContent='Stockfish 19';$('bottomname').textContent='You';$('toplabel').textContent=Number($('elo').value)+' Elo · '+(botColor==='w'?'White':'Black');$('bottomlabel').textContent=(human==='w'?'White':'Black')+' pieces';$('topavatar').className='avatar bot-avatar '+(botColor==='w'?'avatar-white':'avatar-black');$('bottomavatar').className='avatar you-avatar '+(human==='w'?'avatar-white':'avatar-black');
+ const material=c=>{let total=0;for(const row of game.board())for(const p of row)if(p&&p.color===c)total+=values[p.type];return total;};const diff=material('w')-material('b');$('topmaterial').textContent=(human==='w'?-diff:diff)>0?'Material +'+((human==='w'?-diff:diff)/100).toFixed(1):'';$('bottommaterial').textContent=(human==='w'?diff:-diff)>0?'Material +'+((human==='w'?diff:-diff)/100).toFixed(1):'';
+ const hist=game.history();let out='';for(let i=0;i<hist.length;i+=2)out+='<div class="move-row"><span class="move-num">'+(i/2+1)+'.</span><span>'+hist[i]+'</span><span>'+(hist[i+1]||'')+'</span></div>';$('moves').innerHTML=out||'<span style="color:#8993a4;font-size:12px">Moves will appear here.</span>';$('moves').scrollTop=$('moves').scrollHeight;
+ let status=engineFailure||(resignedBy?(resignedBy===human?'You resigned. Stockfish wins.':'Stockfish resigned. You win.'):(game.in_checkmate()?'Checkmate — '+(turn==='w'?'Black':'White')+' wins.':(game.in_draw()?'Game drawn.':(turn===human?'Your turn':'Stockfish to move')+(game.in_check()?' · Check':''))));if(busy)status='Stockfish is thinking…';if(reviewBusy)status='Reviewing the completed game…';$('status').textContent=status;
+ $('new').disabled=busy||reviewBusy;$('color').disabled=busy||reviewBusy;$('elo').disabled=busy||reviewBusy;$('flip').disabled=busy;$('book-toggle').disabled=busy||reviewBusy;$('tb-toggle').disabled=busy||reviewBusy;
+ $('resign').disabled=busy||reviewBusy||over||hist.length===0;$('undo').disabled=busy||reviewBusy||hist.length===0||over;
+}
+function recordMove(beforeFen,move,source){const uci=move.from+move.to+(move.promotion||'');const ply=game.history().length;let bookPromise=Promise.resolve(false);if(ply<20&&$('book-toggle').checked){bookPromise=fetchOpeningMoves(beforeFen).then(ms=>!!(ms&&ms.some(x=>x.uci===uci)));}moveLog.push({fen:beforeFen,uci,san:move.san,color:move.color,source:source||'Player',bookPromise});}
+function executeMove(move,source='Player'){
+ const beforeFen=game.fen();const result=game.move({from:move.from,to:move.to,promotion:move.promotion||'q'});if(!result)return false;recordMove(beforeFen,result,source);lastMove={from:result.from,to:result.to};selected=null;legalTargets=[];render();if(!isFinished()&&game.turn()!==human)window.setTimeout(aiMove,90);return true;
+}
+function onSquare(sq){if(busy||reviewBusy||isFinished()||game.turn()!==human)return;const piece=game.get(sq);if(selected&&legalTargets.includes(sq)){const opts=game.moves({square:selected,verbose:true}).filter(m=>m.to===sq);if(opts.length>1&&opts.some(m=>m.flags.includes('p'))){showPromotion(selected,sq);return;}executeMove({from:selected,to:sq,promotion:opts[0]&&opts[0].promotion});return;}if(piece&&piece.color===human){selected=sq;legalTargets=game.moves({square:sq,verbose:true}).map(m=>m.to);}else{selected=null;legalTargets=[];}render();}
+function showPromotion(from,to){const box=$('promopieces');box.innerHTML='';for(const p of ['q','r','b','n']){const btn=document.createElement('button');btn.appendChild(makePiece(human,p));btn.onclick=()=>{$('promo').classList.remove('show');executeMove({from,to,promotion:p});};box.appendChild(btn);}$('promo').classList.add('show');}
+async function aiMove(){if(isFinished()||busy||reviewBusy||game.turn()===human)return;busy=true;render();const match=matchId;try{const elo=Number($('elo').value);setStatus('Checking opening book and endgame tablebases…',true);const picked=await chooseBotMove(elo);if(match!==matchId)return;if(!picked)throw new Error('Stockfish did not return a legal move.');const move=uciToMove(picked.uci);if(!move||!executeMove(move,picked.source))throw new Error('The engine returned a move that was not legal in this position.');if(picked.source==='Master opening book')setStatus('Played a move from the master opening database.');else if(picked.source==='Syzygy tablebase')setStatus('Played a tablebase-perfect endgame move.');}catch(err){if(match===matchId){console.error('Stockfish error:',err);engineFailure='Engine issue: '+(err.message||String(err));setStatus(engineFailure,false,true);}}finally{if(match===matchId){busy=false;render();}}}
+function newGame(){if(busy||reviewBusy)return;const requested=$('color').value;human=requested==='random'?(Math.random()<.5?'w':'b'):requested;matchId++;game=new Chess();flipped=human==='b';selected=null;legalTargets=[];lastMove=null;busy=false;resignedBy=null;reviewStarted=false;moveLog=[];engineFailure='';$('review').hidden=true;$('review-list').innerHTML='';$('review-summary').textContent='Preparing analysis…';$('promo').classList.remove('show');render();if(!engineReady)setStatus('Loading Stockfish 19…',true);if(human==='b')window.setTimeout(aiMove,180);}
+function resign(){if(busy||reviewBusy||isFinished()||game.history().length===0)return;resignedBy=human;selected=null;legalTargets=[];render();}
+$('retry-engine').onclick=()=>{
+ if(engineReady)return;
+ engineFailure='';engineInitPromise=null;lastConfigKey='';
+ try{if(engineWorker)engineWorker.terminate();}catch(_){}
+ engineWorker=null;
+ rejectPending(new Error('Engine connection restarted.'));
+ setStatus('Retrying Stockfish connection…',true);
+ initEngine().catch(err=>{console.error('Engine retry failed:',err);});
+};
+$('new').onclick=newGame;$('undo').onclick=()=>{if(busy||reviewBusy||isFinished())return;for(let n=0;n<2&&game.history().length;n++){game.undo();if(moveLog.length)moveLog.pop();}lastMove=null;selected=null;legalTargets=[];render();};$('flip').onclick=()=>{flipped=!flipped;render();};$('resign').onclick=resign;$('color').onchange=newGame;$('elo').oninput=()=>{const val=Number($('elo').value);$('elo-value').textContent=val+' Elo';$('toplabel').textContent=val+' Elo · '+(human==='w'?'Black':'White');$('elo-help').textContent=val>=1320?'Stockfish calibrated UCI Elo target. Its published calibration uses a specific engine build and time control; results can vary on mobile.':"Below 1320 uses Stockfish\'s weakest Skill Level plus an increasing chance of a random legal move; these values are experimental, not calibrated Elo ratings.";};
+$('elo-value').textContent=$('elo').value+' Elo';
+
+function labelClass(label){return 'c-'+label.toLowerCase().replace(/[^a-z]+/g,'-');}
+function classifyMove({loss,best,played,move,afterGame,book}){
+ if(book)return 'Book';if(afterGame&&afterGame.in_checkmate())return 'Brilliant';
+ if(Number.isFinite(loss)&&loss<=18&&isSacrifice(move,afterGame))return 'Brilliant';
+ if(best&&played&&best===played)return 'Best';
+ if(Number.isFinite(loss)&&loss<=20)return 'Best';if(Number.isFinite(loss)&&loss<=55)return 'Great';
+ if(move.san&&move.san.includes('+')&&Number.isFinite(loss)&&loss<=110)return 'Tricky';
+ if(Number.isFinite(loss)&&loss<=110)return 'Inaccuracy';if(Number.isFinite(loss)&&loss<=280)return 'Mistake';
+ if(Number.isFinite(loss)&&loss>280)return 'Blunder';return 'Miss';
+}
+function isSacrifice(move,afterGame){if(!afterGame||!move||!move.to)return false;const pieceAt=afterGame.get(move.to);if(!pieceAt||pieceAt.color!==move.color||pieceAt.type==='p'||pieceAt.type==='k')return false;const enemy=afterGame.moves({verbose:true});return enemy.some(m=>m.to===move.to&&!!m.captured);}
+async function runReview(token){
+ const items=[],replay=new Chess();if(!moveLog.length){renderReview({items,finalEval:0,resultText:resultText()});return;}
+ let before=await searchFen(replay.fen(),2500,{review:true,depth:10});
+ for(let i=0;i<moveLog.length;i++){
+  if(token!==matchId)return;
+  const item=moveLog[i],isTablebase=item.source==='Syzygy tablebase',book=item.source==='Master opening book'||await item.bookPromise.catch(()=>false);
+  const move= replay.move({from:item.uci.slice(0,2),to:item.uci.slice(2,4),promotion:item.uci[4]||'q'});
+  if(!move)continue;
+  let after;
+  if(replay.in_checkmate())after={uci:'0000',cp:-30000,mate:-1};else if(replay.in_draw())after={uci:'0000',cp:0,mate:null};else after=await searchFen(replay.fen(),2500,{review:true,depth:10});
+  if(token!==matchId)return;
+  const loss=Math.max(0,before.cp+after.cp);const afterMoveGame=replay;
+  let label;
+  if(isTablebase)label='Tablebase';
+  else if(before.mate!==null&&before.mate>0&&after.cp<25000)label='Miss';
+  else label=classifyMove({loss,best:before.uci,played:item.uci,move,afterGame:afterMoveGame,book});
+  items.push({number:Math.floor(i/2)+1,side:item.color==='w'?'White':'Black',san:item.san,label,loss,depth:before.depth||10});
+  before=after;
+  $('review-summary').textContent='Analyzing game · '+(i+1)+' / '+moveLog.length+' moves';
+ }
+ let finalEval=replay.in_checkmate()?(replay.turn()==='w'?-30000:30000):replay.turn()==='w'?before.cp:-before.cp;
+ renderReview({items,finalEval,resultText:resultText()});
+}
+function resultText(){if(resignedBy)return resignedBy===human?'You resigned. Stockfish wins.':'Stockfish resigned. You win.';if(game.in_checkmate())return (game.turn()==='w'?'Black':'White')+' won by checkmate.';if(game.in_draw())return 'The game ended in a draw.';return 'Game complete.';}
+function startReview(){if(reviewStarted)return;reviewStarted=true;reviewBusy=true;const token=matchId;$('review').hidden=false;$('review-summary').textContent='Game finished. Stockfish is analyzing each move…';$('review-list').innerHTML='<div style="font-size:12px;color:#9ba3b4;padding:8px">Preparing Stockfish analysis…</div>';updateInfo();window.setTimeout(async()=>{try{await runReview(token);}catch(err){if(token===matchId){console.error('Review failed',err);$('review-summary').textContent='Review could not finish: '+(err.message||String(err));$('review-list').innerHTML='';}}finally{if(token===matchId){reviewBusy=false;render();}}},60);}
+function renderReview(data){$('review-summary').textContent=data.resultText+' Stockfish evaluated '+data.items.length+' plies.';const whitePct=Math.max(3,Math.min(97,50+data.finalEval/80));$('evalfill').style.width=whitePct+'%';$('evaltext').textContent=(data.finalEval>0?'+':'')+(data.finalEval/100).toFixed(2)+' (White)';const list=$('review-list');list.innerHTML='';data.items.forEach(item=>{const row=document.createElement('div');row.className='review-row';const num=document.createElement('span');num.className='review-num';num.textContent=item.number+(item.side==='White'?' .':'…');const side=document.createElement('span');side.className='review-side';side.textContent=item.side;const san=document.createElement('span');san.className='review-san';san.textContent=item.san;const badge=document.createElement('span');badge.className='review-badge '+labelClass(item.label);badge.textContent=item.label;row.append(num,side,san,badge);list.appendChild(row);});if(!data.items.length)list.innerHTML='<div style="font-size:12px;color:#9ba3b4;padding:8px">No moves to review.</div>';}
+
+render();initEngine().then(()=>{if(!busy&&!reviewBusy)setStatus('Stockfish 19 ready. Choose your side and start playing.');}).catch(()=>{});
+})();
+</script>
+</body>
+</html>
