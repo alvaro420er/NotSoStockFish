@@ -11,6 +11,7 @@ fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 
 copy(path.join(__dirname, 'public', 'index.html'), path.join(out, 'index.html'));
+copy(path.join(__dirname, 'public', 'review.html'), path.join(out, 'review.html'));
 copy(path.join(__dirname, 'node_modules', 'chess.js', 'chess.js'),
      path.join(out, 'vendor', 'chess.js'));
 copy(path.join(__dirname, 'node_modules', 'stockfish', 'bin', 'stockfish-19-lite-single.js'),
